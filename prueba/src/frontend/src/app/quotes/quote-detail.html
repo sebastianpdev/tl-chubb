@@ -19,10 +19,17 @@
     <dd>{{ q.createdBy }}</dd>
   </dl>
 
+  @if (q.review; as review) {
+    <p class="notice">
+      {{ review.decision === 'APPROVE' ? 'Approved' : 'Rejected' }} by {{ review.reviewedBy }} on
+      {{ review.reviewedAt | date: 'medium' }}: {{ review.reason }}
+    </p>
+  }
   @if (q.status === 'PENDING_REVIEW') {
     <p class="notice">Another agent must review this quote: {{ q.reviewReason }}.</p>
+    <app-review-form [quoteId]="q.id" (reviewed)="quote.set($event)" />
   }
-  @if (q.status === 'READY') {
+  @if (q.status === 'READY' || q.status === 'APPROVED') {
     <button type="button" (click)="issue()" [disabled]="issuing()">Issue policy</button>
   }
   @if (q.policyId) {

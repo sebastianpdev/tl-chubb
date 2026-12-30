@@ -1,0 +1,37 @@
+<h1>Quotes waiting for review</h1>
+
+@if (page(); as result) {
+  @if (result.items.length) {
+    <table>
+      <thead>
+        <tr>
+          <th>Quote</th>
+          <th>Business</th>
+          <th>Premium</th>
+          <th>Why</th>
+          <th>Created by</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (quote of result.items; track quote.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/quotes', quote.id]">{{ quote.quoteNumber }}</a>
+            </td>
+            <td>{{ quote.businessName }}</td>
+            <td>{{ quote.annualPremium | currency: 'EUR' }}</td>
+            <td>{{ quote.reviewReason }}</td>
+            <td>{{ quote.createdBy }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <app-pager [page]="result" (go)="load($event)" />
+  } @else {
+    <p>No quotes are waiting for review.</p>
+  }
+} @else if (!error()) {
+  <p>Loading…</p>
+}
+
+<app-error-message [error]="error()" />

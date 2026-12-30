@@ -1,0 +1,54 @@
+<h1>Policies</h1>
+
+<form (ngSubmit)="search(0)">
+  <label>
+    Policy number or business name
+    <input name="text" [(ngModel)]="text" />
+  </label>
+  <label>
+    Status
+    <select name="status" [(ngModel)]="status">
+      <option value="">All</option>
+      <option value="ACTIVE">Active</option>
+      <option value="CANCELLED">Cancelled</option>
+      <option value="EXPIRED">Expired</option>
+    </select>
+  </label>
+  <button type="submit">Search</button>
+</form>
+
+@if (page(); as result) {
+  @if (result.items.length) {
+    <table>
+      <thead>
+        <tr>
+          <th>Policy</th>
+          <th>Business</th>
+          <th>Status</th>
+          <th>Ends</th>
+          <th>Premium in force</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (policy of result.items; track policy.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/policies', policy.id]">{{ policy.policyNumber }}</a>
+            </td>
+            <td>{{ policy.businessName }}</td>
+            <td>{{ policy.status }}</td>
+            <td>{{ policy.endDate | date: 'mediumDate' }}</td>
+            <td>{{ policy.premiumInForce | currency: 'EUR' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <app-pager [page]="result" (go)="search($event)" />
+  } @else {
+    <p>No policies match your search.</p>
+  }
+} @else if (!error()) {
+  <p>Loading…</p>
+}
+
+<app-error-message [error]="error()" />

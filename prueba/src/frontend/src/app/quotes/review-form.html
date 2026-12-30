@@ -1,0 +1,13 @@
+<form [formGroup]="form">
+  <label>
+    Review reason
+    <input formControlName="reason" />
+  </label>
+  @if (message(); as text) {
+    <p class="error">Reason {{ text }}.</p>
+  }
+
+  <app-error-message [error]="error()" />
+  <button type="button" (click)="decide('APPROVE')" [disabled]="saving()">Approve</button>
+  <button type="button" (click)="decide('REJECT')" [disabled]="saving()">Reject</button>
+</form>

@@ -7,8 +7,16 @@ export const routes: Routes = [
     loadComponent: () => import('./quotes/quote-form').then((m) => m.QuoteForm),
   },
   {
+    path: 'quotes/review',
+    loadComponent: () => import('./quotes/review-queue').then((m) => m.ReviewQueue),
+  },
+  {
     path: 'quotes/:id',
     loadComponent: () => import('./quotes/quote-detail').then((m) => m.QuoteDetail),
+  },
+  {
+    path: 'policies',
+    loadComponent: () => import('./policies/policy-list').then((m) => m.PolicyList),
   },
   {
     path: 'policies/:id',

@@ -7,17 +7,20 @@ import { ErrorMessage } from '../shared/error-message';
 import { BUSINESS_TYPE_LABELS } from '../shared/labels';
 import { Quote, QuoteStatus } from './quote.model';
 import { QuoteService } from './quote.service';
+import { ReviewForm } from './review-form';
 
 const STATUS_LABELS: Record<QuoteStatus, string> = {
   READY: 'Ready to issue',
   PENDING_REVIEW: 'Waiting for review',
+  APPROVED: 'Approved, ready to issue',
+  REJECTED: 'Rejected',
   ISSUED: 'Issued',
   EXPIRED: 'Expired',
 };
 
 @Component({
   selector: 'app-quote-detail',
-  imports: [CurrencyPipe, DatePipe, RouterLink, ErrorMessage],
+  imports: [CurrencyPipe, DatePipe, RouterLink, ErrorMessage, ReviewForm],
   templateUrl: './quote-detail.html',
 })
 export class QuoteDetail implements OnInit {

@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import com.northgate.policies.rating.RatingCalculator;
 import com.northgate.policies.shared.BusinessException;
 import com.northgate.policies.shared.ErrorCode;
+import com.northgate.policies.shared.PageResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +43,22 @@ public class QuoteService {
     @Transactional(readOnly = true)
     public QuoteResponse get(Long id) {
         return QuoteResponse.of(find(id), LocalDate.now(clock));
+    }
+
+    @Transactional
+    public QuoteResponse review(Long id, ReviewRequest request, String agent) {
+        LocalDate today = LocalDate.now(clock);
+        Quote quote = find(id);
+        quote.review(request.decision(), request.reason().trim(), agent, clock.instant(), today);
+        return QuoteResponse.of(quote, today);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<QuoteResponse> search(QuoteStatus status, int page, int size) {
+        LocalDate today = LocalDate.now(clock);
+        var found = quotes.search(status == null ? null : status.name(), QuoteDates.oldestValidCreation(today),
+                PageResponse.newestFirst(page, size));
+        return PageResponse.of(found, quote -> QuoteResponse.of(quote, today));
     }
 
     public Quote find(Long id) {

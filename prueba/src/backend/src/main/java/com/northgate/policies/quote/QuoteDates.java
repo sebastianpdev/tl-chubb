@@ -19,6 +19,11 @@ public final class QuoteDates {
         return createdOn.plusDays(VALIDITY_DAYS);
     }
 
+    /** Quotes created before this date have expired. */
+    public static LocalDate oldestValidCreation(LocalDate today) {
+        return today.minusDays(VALIDITY_DAYS);
+    }
+
     public static boolean isExpired(LocalDate createdOn, LocalDate today) {
         return today.isAfter(validUntil(createdOn));
     }

@@ -18,6 +18,23 @@ export interface PremiumMovement {
   reason: string;
 }
 
+export interface PolicySummary {
+  id: number;
+  policyNumber: string;
+  businessName: string;
+  businessType: BusinessType;
+  status: PolicyStatus;
+  startDate: string;
+  endDate: string;
+  premiumInForce: number;
+}
+
+export interface PolicySearch {
+  q: string;
+  status: PolicyStatus | '';
+  page: number;
+}
+
 export interface PolicyDetails {
   id: number;
   policyNumber: string;

@@ -8,7 +8,11 @@ import { AgentService } from './core/agent.service';
   template: `
     <header>
       <strong>Northgate Cover</strong>
-      <nav><a routerLink="/quotes/new">New quote</a></nav>
+      <nav>
+        <a routerLink="/quotes/new">New quote</a>
+        <a routerLink="/quotes/review">Reviews</a>
+        <a routerLink="/policies">Policies</a>
+      </nav>
       <label>
         Agent name
         <input #name [value]="agent.name()" (change)="agent.setName(name.value)" maxlength="50" />

@@ -3,12 +3,14 @@ package com.northgate.policies.policy;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Locale;
 
 import com.northgate.policies.quote.Quote;
 import com.northgate.policies.quote.QuoteService;
 import com.northgate.policies.rating.RatingCalculator;
 import com.northgate.policies.shared.BusinessException;
 import com.northgate.policies.shared.ErrorCode;
+import com.northgate.policies.shared.PageResponse;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,6 +58,21 @@ public class PolicyService {
         return PolicyDetailResponse.of(policy, LocalDate.now(clock));
     }
 
+    @Transactional(readOnly = true)
+    public PageResponse<PolicySummaryResponse> search(String text, PolicyStatus status, int page, int size) {
+        LocalDate today = LocalDate.now(clock);
+        var found = policies.search(containsPattern(text), status == null ? null : status.name(), today,
+                PageResponse.newestFirst(page, size));
+        return PageResponse.of(found, policy -> PolicySummaryResponse.of(policy, today));
+    }
+
+    /** A LIKE pattern in which the user's %, _ and ! are ordinary characters. */
+    private static String containsPattern(String text) {
+        String escaped = text == null ? "" : text.trim().toLowerCase(Locale.ROOT)
+                .replace("!", "!!").replace("%", "!%").replace("_", "!_");
+        return "%" + escaped + "%";
+    }
+
     @Transactional
     public PolicyDetailResponse endorse(Long id, EndorsementRequest request, String agent) {
         LocalDate today = LocalDate.now(clock);
@@ -89,7 +106,9 @@ public class PolicyService {
                     "This quote has expired. Create a new quote.");
             case PENDING_REVIEW -> throw new BusinessException(ErrorCode.QUOTE_REVIEW_REQUIRED,
                     "This quote needs review before it can be issued: " + quote.getReviewReason() + ".");
-            case READY -> {
+            case REJECTED -> throw new BusinessException(ErrorCode.QUOTE_REJECTED,
+                    "This quote was rejected in review.");
+            case READY, APPROVED -> {
                 if (quote.getStartDate().isBefore(today)) {
                     throw new BusinessException(ErrorCode.START_DATE_PASSED,
                             "The start date has passed. Create a new quote.");

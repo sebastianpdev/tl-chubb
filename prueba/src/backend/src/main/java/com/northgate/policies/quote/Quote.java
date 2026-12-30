@@ -6,6 +6,8 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 import com.northgate.policies.rating.BusinessType;
+import com.northgate.policies.shared.BusinessException;
+import com.northgate.policies.shared.ErrorCode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -41,6 +43,13 @@ public class Quote {
     private Instant createdAt;
     private Long policyId;
 
+    @Enumerated(EnumType.STRING)
+    private ReviewDecision reviewDecision;
+
+    private String reviewComment;
+    private String reviewedBy;
+    private Instant reviewedAt;
+
     @Version
     private long version;
 
@@ -65,10 +74,36 @@ public class Quote {
         if (policyId != null) {
             return QuoteStatus.ISSUED;
         }
+        if (reviewDecision == ReviewDecision.REJECT) {
+            return QuoteStatus.REJECTED;
+        }
         if (QuoteDates.isExpired(createdOn, today)) {
             return QuoteStatus.EXPIRED;
         }
+        if (reviewDecision == ReviewDecision.APPROVE) {
+            return QuoteStatus.APPROVED;
+        }
         return reviewReason == null ? QuoteStatus.READY : QuoteStatus.PENDING_REVIEW;
+    }
+
+    /** R07: a different agent approves or rejects, once. */
+    public void review(ReviewDecision decision, String comment, String reviewer, Instant now, LocalDate today) {
+        QuoteStatus status = statusOn(today);
+        if (status == QuoteStatus.EXPIRED) {
+            throw new BusinessException(ErrorCode.QUOTE_EXPIRED, "This quote has expired. Create a new quote.");
+        }
+        if (status != QuoteStatus.PENDING_REVIEW) {
+            throw new BusinessException(ErrorCode.QUOTE_NOT_PENDING_REVIEW,
+                    "This quote is not waiting for review.");
+        }
+        if (createdBy.equalsIgnoreCase(reviewer)) {
+            throw new BusinessException(ErrorCode.REVIEWER_IS_CREATOR,
+                    "A different agent must review this quote.");
+        }
+        reviewDecision = decision;
+        reviewComment = comment;
+        reviewedBy = reviewer;
+        reviewedAt = now;
     }
 
     public void markIssued(Long policyId) {
@@ -117,6 +152,22 @@ public class Quote {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public ReviewDecision getReviewDecision() {
+        return reviewDecision;
+    }
+
+    public String getReviewComment() {
+        return reviewComment;
+    }
+
+    public String getReviewedBy() {
+        return reviewedBy;
+    }
+
+    public Instant getReviewedAt() {
+        return reviewedAt;
     }
 
     public Long getPolicyId() {

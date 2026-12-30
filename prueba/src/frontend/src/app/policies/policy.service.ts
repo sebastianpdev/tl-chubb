@@ -1,7 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Cancellation, Endorsement, PolicyDetails } from './policy.model';
+import { Page } from '../shared/page';
+import {
+  Cancellation,
+  Endorsement,
+  PolicyDetails,
+  PolicySearch,
+  PolicySummary,
+} from './policy.model';
 
 @Injectable({ providedIn: 'root' })
 export class PolicyService {
@@ -9,6 +16,14 @@ export class PolicyService {
 
   issue(quoteId: number): Observable<PolicyDetails> {
     return this.http.post<PolicyDetails>('/api/policies', { quoteId });
+  }
+
+  search({ q, status, page }: PolicySearch): Observable<Page<PolicySummary>> {
+    const params: Record<string, string | number> = { q, page };
+    if (status) {
+      params['status'] = status;
+    }
+    return this.http.get<Page<PolicySummary>>('/api/policies', { params });
   }
 
   get(id: number): Observable<PolicyDetails> {

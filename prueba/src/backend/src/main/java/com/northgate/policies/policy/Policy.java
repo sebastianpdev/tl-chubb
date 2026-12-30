@@ -22,6 +22,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Version;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.Generated;
 
 @Entity
@@ -50,6 +51,7 @@ public class Policy {
 
     @OneToMany(mappedBy = "policy", cascade = CascadeType.PERSIST)
     @OrderBy("versionNumber")
+    @BatchSize(size = 100) // one query for the versions of a whole search page
     private List<PolicyVersion> versions = new ArrayList<>();
 
     @OneToMany(mappedBy = "policy", cascade = CascadeType.PERSIST)
