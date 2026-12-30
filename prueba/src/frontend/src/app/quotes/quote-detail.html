@@ -1,0 +1,35 @@
+@if (quote(); as q) {
+  <h1>Quote {{ q.quoteNumber }}</h1>
+  <dl>
+    <dt>Business</dt>
+    <dd>{{ q.businessName }} ({{ typeLabels[q.businessType] }})</dd>
+    <dt>Insured value</dt>
+    <dd>{{ q.insuredValue | currency: 'EUR' }}</dd>
+    <dt>Start date</dt>
+    <dd>{{ q.startDate | date: 'mediumDate' }}</dd>
+    <dt>Annual premium</dt>
+    <dd>
+      <strong>{{ q.annualPremium | currency: 'EUR' }}</strong>
+    </dd>
+    <dt>Status</dt>
+    <dd>{{ statusLabels[q.status] }}</dd>
+    <dt>Valid until</dt>
+    <dd>{{ q.validUntil | date: 'mediumDate' }}</dd>
+    <dt>Created by</dt>
+    <dd>{{ q.createdBy }}</dd>
+  </dl>
+
+  @if (q.status === 'PENDING_REVIEW') {
+    <p class="notice">Another agent must review this quote: {{ q.reviewReason }}.</p>
+  }
+  @if (q.status === 'READY') {
+    <button type="button" (click)="issue()" [disabled]="issuing()">Issue policy</button>
+  }
+  @if (q.policyId) {
+    <a [routerLink]="['/policies', q.policyId]">Open policy</a>
+  }
+} @else if (!error()) {
+  <p>Loading…</p>
+}
+
+<app-error-message [error]="error()" />

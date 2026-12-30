@@ -101,6 +101,8 @@ Status meaning: 400 malformed or invalid input; 404 not found; 409 the current s
 | 409 | `START_DATE_PASSED` | Issue after the quote's start date |
 | 409 | `POLICY_NOT_ACTIVE` | Endorse or cancel a cancelled or expired policy |
 | 409 | `CONCURRENT_UPDATE` | Policy changed by another request |
+| 4xx | `REQUEST_NOT_SUPPORTED` | Wrong method or content type (the HTTP status says which) |
+| 500 | `INTERNAL_ERROR` | Unexpected failure |
 | 422 | `START_DATE_OUT_OF_RANGE` | Not within today to today+60 |
 | 422 | `EFFECTIVE_DATE_OUT_OF_RANGE` | Before today or outside the term |
 | 422 | `EFFECTIVE_DATE_BEFORE_LATEST_VERSION` | Breaks date order |
