@@ -32,3 +32,14 @@ export interface PolicyDetails {
   versions: PolicyVersion[];
   movements: PremiumMovement[];
 }
+
+export interface Endorsement {
+  insuredValue: number;
+  effectiveDate: string;
+  reason: string;
+}
+
+export interface Cancellation {
+  effectiveDate: string;
+  reason: string;
+}

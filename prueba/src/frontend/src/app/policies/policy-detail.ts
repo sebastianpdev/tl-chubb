@@ -3,12 +3,14 @@ import { Component, inject, input, numberAttribute, OnInit, signal } from '@angu
 import { ApiError, toApiError } from '../core/api-error';
 import { ErrorMessage } from '../shared/error-message';
 import { BUSINESS_TYPE_LABELS } from '../shared/labels';
+import { CancellationForm } from './cancellation-form';
+import { EndorsementForm } from './endorsement-form';
 import { PolicyDetails } from './policy.model';
 import { PolicyService } from './policy.service';
 
 @Component({
   selector: 'app-policy-detail',
-  imports: [CurrencyPipe, DatePipe, ErrorMessage],
+  imports: [CurrencyPipe, DatePipe, ErrorMessage, EndorsementForm, CancellationForm],
   templateUrl: './policy-detail.html',
 })
 export class PolicyDetail implements OnInit {

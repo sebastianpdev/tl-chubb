@@ -4,9 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import com.northgate.policies.rating.BusinessType;
-import jakarta.validation.constraints.DecimalMax;
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.Digits;
+import com.northgate.policies.shared.InsuredValue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -16,10 +14,7 @@ public record CreateQuoteRequest(
         String businessName,
         @NotNull(message = "is required")
         BusinessType businessType,
-        @NotNull(message = "is required")
-        @DecimalMin(value = "10000", message = "must be between 10000 and 2000000")
-        @DecimalMax(value = "2000000", message = "must be between 10000 and 2000000")
-        @Digits(integer = 7, fraction = 2, message = "must have at most 2 decimals")
+        @InsuredValue
         BigDecimal insuredValue,
         @NotNull(message = "is required")
         LocalDate startDate) {

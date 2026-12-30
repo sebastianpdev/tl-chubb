@@ -11,6 +11,10 @@
     <dd>
       <strong>{{ p.premiumInForce | currency: 'EUR' }}</strong>
     </dd>
+    @if (p.cancellationDate) {
+      <dt>Cancelled from</dt>
+      <dd>{{ p.cancellationDate | date: 'mediumDate' }}</dd>
+    }
   </dl>
 
   <h2>Versions</h2>
@@ -60,6 +64,11 @@
       }
     </tbody>
   </table>
+
+  @if (p.status === 'ACTIVE') {
+    <app-endorsement-form [policyId]="p.id" (changed)="policy.set($event)" />
+    <app-cancellation-form [policyId]="p.id" (changed)="policy.set($event)" />
+  }
 } @else if (!error()) {
   <p>Loading…</p>
 }

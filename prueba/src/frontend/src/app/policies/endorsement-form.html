@@ -1,0 +1,30 @@
+<h2>Change insured value</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <label>
+    New insured value (EUR)
+    <input type="number" step="0.01" formControlName="insuredValue" />
+  </label>
+  @if (message('insuredValue'); as text) {
+    <p class="error">Insured value {{ text }}.</p>
+  }
+
+  <label>
+    Effective date
+    <input type="date" formControlName="effectiveDate" />
+  </label>
+  @if (message('effectiveDate'); as text) {
+    <p class="error">Effective date {{ text }}.</p>
+  }
+
+  <label>
+    Reason
+    <input formControlName="reason" />
+  </label>
+  @if (message('reason'); as text) {
+    <p class="error">Reason {{ text }}.</p>
+  }
+
+  <app-error-message [error]="error()" />
+  <button type="submit" [disabled]="saving()">Endorse policy</button>
+</form>

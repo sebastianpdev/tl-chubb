@@ -4,6 +4,7 @@ import java.net.URI;
 
 import com.northgate.policies.shared.AgentName;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,6 +30,21 @@ public class PolicyController {
             @Valid @RequestBody IssuePolicyRequest request) {
         PolicyDetailResponse policy = service.issue(request.quoteId(), AgentName.parse(agent));
         return ResponseEntity.created(URI.create("/api/policies/" + policy.id())).body(policy);
+    }
+
+    @PostMapping("/{id}/endorsements")
+    ResponseEntity<PolicyDetailResponse> endorse(@PathVariable Long id,
+            @RequestHeader(value = AgentName.HEADER, required = false) String agent,
+            @Valid @RequestBody EndorsementRequest request) {
+        PolicyDetailResponse policy = service.endorse(id, request, AgentName.parse(agent));
+        return ResponseEntity.status(HttpStatus.CREATED).body(policy);
+    }
+
+    @PostMapping("/{id}/cancellation")
+    PolicyDetailResponse cancel(@PathVariable Long id,
+            @RequestHeader(value = AgentName.HEADER, required = false) String agent,
+            @Valid @RequestBody CancellationRequest request) {
+        return service.cancel(id, request, AgentName.parse(agent));
     }
 
     @GetMapping("/{id}")

@@ -1,0 +1,22 @@
+<h2>Cancel policy</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <label>
+    Effective date
+    <input type="date" formControlName="effectiveDate" />
+  </label>
+  @if (message('effectiveDate'); as text) {
+    <p class="error">Effective date {{ text }}.</p>
+  }
+
+  <label>
+    Reason
+    <input formControlName="reason" />
+  </label>
+  @if (message('reason'); as text) {
+    <p class="error">Reason {{ text }}.</p>
+  }
+
+  <app-error-message [error]="error()" />
+  <button type="submit" [disabled]="saving()">Cancel policy</button>
+</form>

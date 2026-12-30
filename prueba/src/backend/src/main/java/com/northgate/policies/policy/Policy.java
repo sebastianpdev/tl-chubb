@@ -1,6 +1,7 @@
 package com.northgate.policies.policy;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -8,6 +9,8 @@ import java.util.Collections;
 import java.util.List;
 
 import com.northgate.policies.rating.BusinessType;
+import com.northgate.policies.shared.BusinessException;
+import com.northgate.policies.shared.ErrorCode;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -69,6 +72,61 @@ public class Policy {
         policy.movements.add(new PremiumMovement(policy, MovementType.ISSUE, term.startDate(), annualPremium,
                 agent, now, reason));
         return policy;
+    }
+
+    /** R03: a new version, plus the premium difference for the rest of the term. */
+    public void endorse(BigDecimal insuredValue, BigDecimal annualPremium, PolicyChange change,
+            ProrationCalculator proration) {
+        requireChangeAllowed(change);
+        PolicyVersion latest = latestVersion();
+        if (latest.getInsuredValue().compareTo(insuredValue) == 0) {
+            throw new BusinessException(ErrorCode.INSURED_VALUE_UNCHANGED,
+                    "The new insured value is the same as the current one.");
+        }
+        BigDecimal amount = proration.prorate(annualPremium.subtract(latest.getAnnualPremium()), term(),
+                change.effectiveDate());
+        versions.add(new PolicyVersion(this, latest.getVersionNumber() + 1,
+                insuredValue.setScale(2, RoundingMode.UNNECESSARY), annualPremium, change.effectiveDate()));
+        record(MovementType.ENDORSEMENT, amount, change);
+    }
+
+    /** R04: refunds the premium in force for the rest of the term. */
+    public void cancel(PolicyChange change, ProrationCalculator proration) {
+        requireChangeAllowed(change);
+        BigDecimal refund = proration.prorate(latestVersion().getAnnualPremium().negate(), term(),
+                change.effectiveDate());
+        cancellationDate = change.effectiveDate();
+        record(MovementType.CANCELLATION, refund, change);
+    }
+
+    private void requireChangeAllowed(PolicyChange change) {
+        if (statusOn(change.today()) != PolicyStatus.ACTIVE) {
+            throw new BusinessException(ErrorCode.POLICY_NOT_ACTIVE,
+                    "A cancelled or expired policy cannot be changed.");
+        }
+        LocalDate effective = change.effectiveDate();
+        if (effective.isBefore(change.today()) || !term().contains(effective)) {
+            throw new BusinessException(ErrorCode.EFFECTIVE_DATE_OUT_OF_RANGE,
+                    "The effective date must be today or later and within the term.");
+        }
+        LocalDate latest = latestVersion().getEffectiveDate();
+        if (effective.isBefore(latest)) {
+            throw new BusinessException(ErrorCode.EFFECTIVE_DATE_BEFORE_LATEST_VERSION,
+                    "The effective date cannot be earlier than the latest change, " + latest + ".");
+        }
+    }
+
+    private void record(MovementType type, BigDecimal amount, PolicyChange change) {
+        movements.add(new PremiumMovement(this, type, change.effectiveDate(), amount, change.agent(), change.at(),
+                change.reason()));
+    }
+
+    private Term term() {
+        return new Term(startDate);
+    }
+
+    private PolicyVersion latestVersion() {
+        return versions.get(versions.size() - 1);
     }
 
     public PolicyStatus statusOn(LocalDate today) {

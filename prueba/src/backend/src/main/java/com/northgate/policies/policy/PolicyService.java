@@ -1,10 +1,12 @@
 package com.northgate.policies.policy;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 
 import com.northgate.policies.quote.Quote;
 import com.northgate.policies.quote.QuoteService;
+import com.northgate.policies.rating.RatingCalculator;
 import com.northgate.policies.shared.BusinessException;
 import com.northgate.policies.shared.ErrorCode;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -16,9 +18,14 @@ public class PolicyService {
 
     private final PolicyRepository policies;
     private final QuoteService quotes;
+    private final RatingCalculator rating;
+    private final ProrationCalculator proration;
     private final Clock clock;
 
-    public PolicyService(PolicyRepository policies, QuoteService quotes, Clock clock) {
+    public PolicyService(PolicyRepository policies, QuoteService quotes, RatingCalculator rating,
+            ProrationCalculator proration, Clock clock) {
+        this.rating = rating;
+        this.proration = proration;
         this.policies = policies;
         this.quotes = quotes;
         this.clock = clock;
@@ -45,9 +52,34 @@ public class PolicyService {
 
     @Transactional(readOnly = true)
     public PolicyDetailResponse get(Long id) {
-        Policy policy = policies.findById(id)
-                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Policy " + id + " does not exist."));
+        Policy policy = policies.findById(id).orElseThrow(() -> notFound(id));
         return PolicyDetailResponse.of(policy, LocalDate.now(clock));
+    }
+
+    @Transactional
+    public PolicyDetailResponse endorse(Long id, EndorsementRequest request, String agent) {
+        LocalDate today = LocalDate.now(clock);
+        Policy policy = policies.findWithLockById(id).orElseThrow(() -> notFound(id));
+        BigDecimal annualPremium = rating.annualPremium(policy.getBusinessType(), request.insuredValue());
+        policy.endorse(request.insuredValue(), annualPremium,
+                change(request.effectiveDate(), today, agent, request.reason()), proration);
+        return PolicyDetailResponse.of(policy, today); // saved on commit by JPA
+    }
+
+    @Transactional
+    public PolicyDetailResponse cancel(Long id, CancellationRequest request, String agent) {
+        LocalDate today = LocalDate.now(clock);
+        Policy policy = policies.findWithLockById(id).orElseThrow(() -> notFound(id));
+        policy.cancel(change(request.effectiveDate(), today, agent, request.reason()), proration);
+        return PolicyDetailResponse.of(policy, today); // saved on commit by JPA
+    }
+
+    private PolicyChange change(LocalDate effectiveDate, LocalDate today, String agent, String reason) {
+        return new PolicyChange(effectiveDate, today, agent, clock.instant(), reason.trim());
+    }
+
+    private static BusinessException notFound(Long id) {
+        return new BusinessException(ErrorCode.NOT_FOUND, "Policy " + id + " does not exist.");
     }
 
     private void requireIssuable(Quote quote, LocalDate today) {

@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -31,7 +31,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler
-    ProblemDetail concurrentUpdate(OptimisticLockingFailureException e) {
+    ProblemDetail concurrentUpdate(ConcurrencyFailureException e) {
         return problem(ErrorCode.CONCURRENT_UPDATE, "Someone else changed this record. Reload and try again.");
     }
 
