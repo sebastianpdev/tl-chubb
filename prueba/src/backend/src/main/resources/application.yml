@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: policies
+  datasource:
+    url: jdbc:h2:file:./data/policies
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+app:
+  time-zone: Europe/Madrid
+
+# R07 review rule. Edit and restart to change it.
+review:
+  max-insured-value: 1000000
+  high-risk-types: [RESTAURANT, WORKSHOP]
+  high-risk-max-insured-value: 500000
